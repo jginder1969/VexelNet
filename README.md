@@ -8,4 +8,19 @@ A novel neural paradigm
   The network can be self designing, and self tuning.  The methodology incorporates using simplified transforms in a parallel processing environment, leveraging complex coordinates and tensor math, and brutal reduction in excess computational overhead.  The goal is to have a multiple orchestra of internally resonant phase spaces, interacting by harmonic similarity rather than by direct, indexed connectisons.  The use of matrix mechanics and lookup tables instead of high resolution is strongly empasized.
 
   Every byte counts.  Every clock tick risks being one too many.
-    
+
+## Standalone Vexel generator
+
+Build with a C11 compiler and run with a positive decimal Vexel count and an
+output path.
+
+```sh
+cc -std=c11 -O2 -Wall -Wextra -pedantic vexelgen.c -o vexelgen
+./vexelgen 1 vexels.bin
+```
+
+Each Vexel occupies 64 bytes and contains 16 consecutive little-endian 32-bit
+VNUnits. The file has no header or padding. The generator uses the same
+initialization as `vnugen`, with a fixed seed of 0. Bits 7 and 24–31 are
+pseudorandom. Address, functional position, processing state, and activation
+placeholders are zero. An existing output file is overwritten.
