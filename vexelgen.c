@@ -1,6 +1,27 @@
 /* Standalone Vexel generator (C11). */
 #include "vnugen_common.h"
 
+#ifdef _WIN32
+#include <windows.h>
+#include <bcrypt.h>
+#endif
+
+static int read_seed(uint64_t *seed)
+{
+#ifdef _WIN32
+    return BCryptGenRandom(NULL, (PUCHAR)seed, (ULONG)sizeof *seed,
+                           BCRYPT_USE_SYSTEM_PREFERRED_RNG) == 0;
+#else
+    FILE *random = fopen("/dev/urandom", "rb");
+    if (!random)
+        return 0;
+
+    const size_t bytes_read = fread(seed, 1, sizeof *seed, random);
+    fclose(random);
+    return bytes_read == sizeof *seed;
+#endif
+}
+
 enum { UNITS_PER_VEXEL = 16 };
 
 int main(int argc, char **argv)
@@ -13,7 +34,11 @@ int main(int argc, char **argv)
     }
 
     const uint64_t units = count * UNITS_PER_VEXEL;
-    const uint64_t seed = 0; /* Reproducible output across runs. */
+    uint64_t seed;
+    if (!read_seed(&seed)) {
+        fprintf(stderr, "Could not obtain a random seed from the operating system.\n");
+        return EXIT_FAILURE;
+    }
     if (write_units(argv[2], units, seed) != EXIT_SUCCESS)
         return EXIT_FAILURE;
 

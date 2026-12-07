@@ -11,16 +11,24 @@ A novel neural paradigm
 
 ## Standalone Vexel generator
 
-Build with a C11 compiler and run with a positive decimal Vexel count and an
-output path.
+On Unix-like systems with `/dev/urandom`, build with a C11 compiler and run with
+a positive decimal Vexel count and an output path.
 
 ```sh
 cc -std=c11 -O2 -Wall -Wextra -pedantic vexelgen.c -o vexelgen
 ./vexelgen 1 vexels.bin
 ```
 
+On Windows, build from a Visual Studio developer command prompt.
+
+```bat
+cl /std:c11 /W4 /O2 vexelgen.c bcrypt.lib
+vexelgen.exe 1 vexels.bin
+```
+
 Each Vexel occupies 64 bytes and contains 16 consecutive little-endian 32-bit
 VNUnits. The file has no header or padding. The generator uses the same
-initialization as `vnugen`, with a fixed seed of 0. Bits 7 and 24–31 are
-pseudorandom. Address, functional position, processing state, and activation
+initialization as `vnugen`. Each run obtains a fresh operating-system seed and
+uses one continuous pseudorandom stream across all Vexels. Individual VNUnit
+patterns can repeat. Bits 7 and 24–31 are pseudorandom. Address, functional position, processing state, and activation
 placeholders are zero. An existing output file is overwritten.
