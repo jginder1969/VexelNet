@@ -45,6 +45,16 @@ This pairing is compatible with the intended inhale/exhale cycle framework, but 
 
 All 32 bits are allocated.
 
+### Design note — 9 randomized bits in a 32-bit word
+
+19 December 2026 · Jesse Ginder
+
+The [generator](vnugen_common.h) initializes 3 fields in the existing word. The **4-bit LUT offset** (bits 24–27) and **4-bit multiplier code** (bits 28–31) share the high byte. The **initial phase** occupies the existing flip-flop at bit 7. Together they allow 512 raw starting encodings. No separate 9-bit register, extra byte or padding is needed.
+
+The offset and multiplier code stay fixed. The starting phase selects which operation comes first. Bit 7 then flips at every inhale and exhale transition, alternating addition and multiplication. The live bit carries the current phase. There is no second copy of the starting bit and no fresh random draw on a transition.
+
+**Packing stays unchanged.** One VNUnit occupies 32 bits. Two fit in a 64-bit word. A 4 × 4 microplane holds 16 VNUnits in 8 such words, exactly 64 bytes.
+
 ## Functional position classes
 
 In a 4 × 4 microplane:
